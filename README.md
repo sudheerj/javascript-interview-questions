@@ -6746,59 +6746,41 @@ Because of hoisting, functions can be used before they are declared.
 
 347. ### What is the difference between Shallow and Deep copy
 
-      There are two ways to copy an object,
-
-      **Shallow Copy:**
-      Shallow copy is a bitwise copy of an object. A new object is created that has an exact copy of the values in the original object. If any of the fields of the object are references to other objects, just the reference addresses are copied i.e., only the memory address is copied.
-
-      **Example**
+      Assigning an object to another variable gives you a second reference to the same object. To see how copying differs from assignment, consider an employee with a nested address:
 
       ```javascript
-      var empDetails = {
-        name: "John",
-        age: 25,
-        expertise: "Software Developer",
-      };
+      const employee = { name: "John", address: { city: "London" } };
+      const alias = employee;
+      console.log(alias === employee); // true
       ```
 
-      to create a duplicate
+      **Shallow copy**
+
+      Object spread creates a new object. Its top-level properties can be reassigned independently, but both objects still refer to the same address.
 
       ```javascript
-      var empDetailsShallowCopy = empDetails; //Shallow copying!
+      const shallow = { ...employee };
+      console.log(shallow === employee); // false
+      console.log(shallow.address === employee.address); // true
+
+      shallow.name = "Jane";
+      shallow.address.city = "Paris";
+      console.log(employee.name); // "John"
+      console.log(employee.address.city); // "Paris"
       ```
 
-      if we change some property value in the duplicate one like this:
+      **Deep copy**
+
+      For data like this, `structuredClone()` also copies the nested object. Changing the cloned address leaves the original address unchanged.
 
       ```javascript
-      empDetailsShallowCopy.name = "Johnson";
+      const deep = structuredClone(employee);
+      console.log(deep.address === employee.address); // false
+
+      deep.address.city = "Rome";
+      console.log(employee.address.city); // "Paris"
+      console.log(deep.address.city); // "Rome"
       ```
-
-      The above statement will also change the name of `empDetails`, since we have a shallow copy. That means we're losing the original data as well.
-
-      **Deep copy:**
-      A deep copy copies all fields, and makes copies of dynamically allocated memory pointed to by the fields. A deep copy occurs when an object is copied along with the objects to which it refers.
-
-      **Example**
-
-      ```javascript
-      var empDetails = {
-        name: "John",
-        age: 25,
-        expertise: "Software Developer",
-      };
-      ```
-
-      Create a deep copy by using the properties from the original object into new variable
-
-      ```javascript
-      var empDetailsDeepCopy = {
-        name: empDetails.name,
-        age: empDetails.age,
-        expertise: empDetails.expertise,
-      };
-      ```
-
-      Now if you change `empDetailsDeepCopy.name`, it will only affect `empDetailsDeepCopy` & not `empDetails`
 
       **[⬆ Back to Top](#table-of-contents)**
 
